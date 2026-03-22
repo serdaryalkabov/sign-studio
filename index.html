@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signature Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0a0a0a;
+  --panel:     #111111;
+  --surface:   #171717;
+  --surface2:  #1e1e1e;
+  --surface3:  #252525;
+  --border:    #1f1f1f;
+  --border2:   #2a2a2a;
+  --border3:   #333333;
+  --text:      #efefef;
+  --text2:     #737373;
+  --text3:     #3d3d3d;
+  --orange:    #f97316;
+  --orange-dim:#c2551a;
+  --blue:      #3b7dd8;
+  --danger:    #e05252;
+  --success:   #3d9e6a;
+  --lp:        258px;
+  --rp:        192px;
+  --radius:    7px;
+  --radius-sm: 5px;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  height: 100vh; display: flex; flex-direction: column;
+  overflow: hidden; user-select: none; font-size: 13px;
+  line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; height: 46px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel); flex-shrink: 0; position: relative;
+}
+header::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.035) 40%, rgba(255,255,255,0.035) 60%, transparent);
+  pointer-events: none;
+}
+.logo { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; color: var(--text); letter-spacing: -0.02em; }
+.logo-icon {
+  width: 20px; height: 20px; border-radius: 5px;
+  background: linear-gradient(145deg, #ff7c3a 0%, #e85d04 100%);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(249,115,22,0.3), 0 1px 3px rgba(0,0,0,0.4);
+}
+.logo-ver {
+  font-size: 10px; color: var(--text3); font-weight: 400;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 1px 5px;
+  font-family: 'DM Mono', monospace;
+}
+.hbtns { display: flex; gap: 6px; align-items: center; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 12px; height: 30px; border-radius: var(--radius-sm);
+  font-size: 12px; font-family: inherit; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
+  white-space: nowrap; letter-spacing: -0.01em;
+}
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border3); }
+.btn-accent {
+  background: #ffffff; color: #0a0a0a; font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.btn-accent:hover { background: #e8e8e8; }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border2); }
+.btn-danger:hover { background: rgba(224,82,82,0.07); border-color: rgba(224,82,82,0.25); }
+.btn-sm { height: 26px; padding: 0 9px; font-size: 11.5px; }
+
+/* ── WORKSPACE ── */
+.workspace { display: flex; flex: 1; overflow: hidden; }
+
+/* ── LEFT PANEL ── */
+.lp {
+  width: var(--lp); background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+.lp-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; padding: 0 12px; gap: 2px;
+}
+.lp-tab {
+  padding: 10px 8px; font-size: 11.5px; font-weight: 500;
+  color: var(--text3); cursor: pointer;
+  border-bottom: 1.5px solid transparent; margin-bottom: -1px;
+  transition: color 0.12s, border-color 0.12s; letter-spacing: -0.01em;
+}
+.lp-tab.on { color: var(--text); border-bottom-color: var(--text); }
+.lp-tab:hover:not(.on) { color: var(--text2); }
+.lp-body { flex: 1; overflow-y: auto; padding: 14px 13px; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+/* ── FORM ── */
+.sec { margin-bottom: 20px; }
+.sec-label {
+  font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--text3); font-weight: 600; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.field {
+  width: 100%; background: var(--surface); border: 1px solid var(--border2);
+  color: var(--text); border-radius: var(--radius-sm);
+  padding: 6px 9px; font-size: 12px; font-family: inherit; outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s; letter-spacing: -0.01em;
+}
+.field:focus { border-color: var(--border3); box-shadow: 0 0 0 3px rgba(255,255,255,0.04); }
+.field[type=color] { padding: 2px; height: 30px; cursor: pointer; }
+.field-mono { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0; }
+.field-sel {
+  appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; padding-right: 26px;
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.color-row { display: flex; gap: 6px; align-items: center; }
+.color-row .field[type=color] { width: 34px; flex-shrink: 0; border-radius: 4px; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none; height: 2px; border-radius: 2px;
+  background: var(--surface3); outline: none; width: 100%; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--text); cursor: pointer; border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--border3), 0 1px 4px rgba(0,0,0,0.5);
+  transition: transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.slider-row { display: flex; gap: 8px; align-items: center; }
+.slider-val {
+  font-size: 10.5px; font-family: 'DM Mono', monospace; color: var(--text2);
+  min-width: 32px; text-align: right; background: var(--surface2);
+  border: 1px solid var(--border2); border-radius: 4px; padding: 1px 5px;
+}
+.toggle-row { display: flex; gap: 3px; }
+.tog {
+  flex: 1; height: 28px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border2); background: var(--surface);
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text3);
+  font-size: 11.5px; font-weight: 500; transition: all 0.1s;
+}
+.tog:hover { color: var(--text2); background: var(--surface2); border-color: var(--border3); }
+.tog.on { color: var(--text); background: var(--surface3); border-color: var(--border3); box-shadow: inset 0 1px 2px rgba(0,0,0,0.3); }
+.no-sel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px 12px; color: var(--text3); text-align: center; }
+.no-sel svg { opacity: 0.2; }
+.no-sel p { font-size: 11.5px; line-height: 1.6; }
+
+/* ── CANVAS AREA ── */
+.ca {
+  flex: 1; display: flex; flex-direction: column; background: var(--bg); overflow: hidden;
+  background-image: radial-gradient(circle, #1c1c1c 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.ca-bar {
+  display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 42px;
+  border-bottom: 1px solid var(--border); background: var(--panel); flex-shrink: 0;
+}
+.ca-bar-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: -0.01em; }
+.ca-scroll {
+  flex: 1; overflow: auto; display: flex; align-items: flex-start;
+  justify-content: center; padding: 44px;
+  scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+}
+
+/* ── SIGNATURE PREVIEW ── */
+.sig-wrap {
+  background: white; border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.35), 0 24px 56px rgba(0,0,0,0.25);
+  overflow: hidden; min-width: 500px;
+}
+.sig-inner { position: relative; }
+
+/* ── ROW SYSTEM ── */
+.sig-row { display: flex; position: relative; min-height: 24px; cursor: default; }
+.sig-row:hover { outline: 1px dashed rgba(59,125,216,0.4); outline-offset: -1px; }
+.sig-row.selected { outline: 1.5px solid rgba(59,125,216,0.75); outline-offset: -1px; }
+.sig-row-controls {
+  position: absolute; right: 0; top: 0; display: none; gap: 1px; z-index: 20;
+  background: var(--blue); padding: 2px 3px; border-radius: 0 0 0 5px;
+}
+.sig-row:hover .sig-row-controls,
+.sig-row.selected .sig-row-controls { display: flex; }
+.rc-btn {
+  width: 19px; height: 19px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: rgba(255,255,255,0.85); border-radius: 3px; font-size: 11px;
+  transition: background 0.1s, color 0.1s; border: none; background: transparent;
+}
+.rc-btn:hover { color: white; background: rgba(255,255,255,0.15); }
+
+/* ── CELL ── */
+.sig-cell { position: relative; flex-shrink: 0; cursor: pointer; min-width: 20px; min-height: 20px; }
+.sig-cell:hover { outline: 1px dashed rgba(59,125,216,0.45); outline-offset: -1px; }
+.sig-cell.selected { outline: 1.5px solid rgba(59,125,216,0.8); outline-offset: -1px; }
+.cell-del {
+  position: absolute; top: -7px; right: -7px; width: 15px; height: 15px;
+  background: var(--danger); border-radius: 50%; display: none;
+  align-items: center; justify-content: center; cursor: pointer; z-index: 10;
+  font-size: 9px; color: white; border: 1.5px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+.sig-cell.selected .cell-del { display: flex; }
+
+/* ── ADD ROW BUTTON ── */
+.add-row-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 9px; cursor: pointer; color: var(--text3); font-size: 11.5px;
+  border-top: 1px solid var(--border2); transition: color 0.1s, background 0.1s;
+  background: rgba(255,255,255,0.01); font-weight: 500;
+}
+.add-row-btn:hover { color: var(--text2); background: rgba(255,255,255,0.025); }
+
+/* ── ELEMENT CARDS ── */
+.el-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.el-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 12px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  cursor: pointer; transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
+  position: relative; overflow: hidden;
+}
+.el-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.025) 0%, transparent 60%);
+  pointer-events: none;
+}
+.el-card:hover { background: var(--surface2); border-color: var(--border3); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+.el-card:active { transform: scale(0.98); }
+.el-card svg { color: var(--text2); }
+.el-card span { font-size: 10.5px; color: var(--text2); font-weight: 500; }
+
+/* ── RIGHT PANEL ── */
+.rp {
+  width: var(--rp); background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+.rp-title {
+  padding: 0 12px; height: 42px; display: flex; align-items: center;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text3); border-bottom: 1px solid var(--border);
+}
+.rows-list { flex: 1; overflow-y: auto; padding: 6px; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+.row-thumb {
+  display: flex; align-items: center; gap: 8px; padding: 7px 8px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid transparent; transition: background 0.1s, border-color 0.1s; margin-bottom: 2px;
+}
+.row-thumb:hover { background: var(--surface); }
+.row-thumb.on { background: var(--surface2); border-color: var(--border2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+.row-thumb-icon {
+  width: 26px; height: 26px; border-radius: 5px;
+  background: var(--surface3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 10.5px; color: var(--text2);
+  font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.row-thumb-info { flex: 1; min-width: 0; }
+.row-thumb-name { font-size: 11.5px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.row-thumb-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.no-rows { padding: 20px 8px; text-align: center; color: var(--text3); font-size: 11px; line-height: 1.6; }
+
+/* ── MODAL ── */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200; backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.modal-bg.on { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border2);
+  border-radius: 10px; width: 480px; max-height: 82vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 24px 64px rgba(0,0,0,0.6);
+  transform: translateY(6px) scale(0.99); transition: transform 0.15s;
+}
+.modal-bg.on .modal { transform: translateY(0) scale(1); }
+.modal-hd {
+  padding: 15px 16px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+.modal-title { font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+.modal-x {
+  width: 24px; height: 24px; display: flex; align-items: center;
+  justify-content: center; border: 1px solid var(--border2); background: var(--surface2);
+  color: var(--text3); border-radius: 5px; cursor: pointer; font-size: 12px;
+  transition: color 0.1s, background 0.1s;
+}
+.modal-x:hover { color: var(--text); background: var(--surface3); }
+.modal-body { padding: 16px; overflow-y: auto; }
+.preview-box { background: white; border-radius: var(--radius); padding: 14px; margin-bottom: 14px; overflow: auto; max-height: 170px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.08); }
+.steps { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.step {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 10px 11px;
+}
+.step-n {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--surface3); border: 1px solid var(--border3);
+  color: var(--text2); font-size: 10px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-family: 'DM Mono', monospace; margin-top: 1px;
+}
+.step-t { font-size: 12px; color: var(--text2); line-height: 1.55; }
+.step-t strong { color: var(--text); font-weight: 500; }
+.copy-btn {
+  width: 100%; height: 36px; padding: 0;
+  background: #ffffff; color: #0a0a0a; border: none;
+  border-radius: var(--radius); font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  transition: background 0.1s, box-shadow 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.copy-btn:hover { background: #e8e8e8; }
+.copy-btn.ok { background: var(--success); color: white; box-shadow: none; }
+
+/* ── ZOOM ── */
+.zoom-c { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-sm); overflow: hidden; }
+.zoom-b {
+  width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text3); border: none; background: transparent;
+  font-size: 14px; transition: color 0.1s, background 0.1s;
+}
+.zoom-b:hover { color: var(--text); background: var(--surface2); }
+.zoom-v {
+  font-size: 10.5px; font-family: 'DM Mono', monospace; color: var(--text2);
+  padding: 0 6px; min-width: 40px; text-align: center;
+  border-left: 1px solid var(--border2); border-right: 1px solid var(--border2);
+  height: 26px; display: flex; align-items: center; justify-content: center;
+}
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border3); border-radius: 2px; }
+
+#clip-h { position: fixed; left: -9999px; top: 0; width: 800px; height: 500px; opacity: 0.01; pointer-events: none; }
+
+/* Mobile bottom sheet — hidden on desktop by default */
+.mob-sheet { display: none; }
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  :root { --lp: 100vw; --rp: 0px; }
+
+  /* header */
+  header { padding: 0 12px; height: 48px; }
+  .logo-ver { display: none; }
+  .btn { height: 34px; }
+
+  /* workspace stacks vertically */
+  .workspace { flex-direction: column; position: relative; }
+
+  /* desktop left panel & right panel hidden */
+  .lp { display: none; }
+  .rp { display: none; }
+
+  /* canvas fills most of screen */
+  .ca {
+    flex: 1; min-height: 0;
+    background-size: 18px 18px;
+  }
+  .ca-bar { padding: 0 10px; height: 38px; gap: 6px; }
+  .ca-bar-label { display: none; }
+  #width-disp { display: none; }
+  .ca-scroll { padding: 16px 10px 20px; }
+
+  /* bottom sheet */
+  .mob-sheet {
+    display: flex;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: var(--panel);
+    border-top: 1px solid var(--border2);
+    border-radius: 14px 14px 0 0;
+    display: flex; flex-direction: column;
+    box-shadow: 0 -4px 32px rgba(0,0,0,0.5);
+    transition: height 0.25s cubic-bezier(0.4,0,0.2,1);
+    height: 52px; /* collapsed: just tabs visible */
+    overflow: hidden;
+  }
+  .mob-sheet.open { height: 62vh; }
+
+  /* drag handle */
+  .mob-handle {
+    display: flex; justify-content: center; align-items: center;
+    padding: 10px 0 0; flex-shrink: 0; cursor: pointer;
+  }
+  .mob-handle-bar {
+    width: 36px; height: 4px; border-radius: 2px;
+    background: var(--border3);
+  }
+
+  /* sheet tabs */
+  .mob-tabs {
+    display: flex; align-items: center; flex-shrink: 0;
+    padding: 0 16px; gap: 0; border-bottom: 1px solid var(--border);
+    height: 38px;
+  }
+  .mob-tab {
+    padding: 0 12px; height: 38px; display: flex; align-items: center;
+    font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer;
+    border-bottom: 1.5px solid transparent; margin-bottom: -1px;
+    transition: color 0.12s, border-color 0.12s; white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .mob-tab.on { color: var(--text); border-bottom-color: var(--text); }
+  .mob-tab:hover:not(.on) { color: var(--text2); }
+
+  /* sheet body */
+  .mob-body { flex: 1; overflow-y: auto; padding: 14px 13px; display: none; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+  .mob-body.on { display: block; }
+
+  /* rows list inside sheet */
+  .mob-rows { flex: 1; overflow-y: auto; padding: 8px; display: none; }
+  .mob-rows.on { display: block; }
+
+  /* modal full-screen on mobile */
+  .modal { width: calc(100vw - 24px); max-height: 90vh; border-radius: 12px; }
+  .modal-body { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 2h3v8H2zM7 2h3v5H7z" fill="white" opacity="0.9"/></svg>
+    </div>
+    <span class="logo-name">Signature Studio</span>
+    <span class="logo-ver">v3</span>
+  </div>
+  <div class="hbtns">
+    <button class="btn btn-ghost" onclick="clearAll()">↺ Clear</button>
+    <button class="btn btn-accent" onclick="openExport()">Export →</button>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="lp">
+    <div class="lp-tabs">
+      <div class="lp-tab on" id="ltab-add" onclick="showLTab('add',this)">Add</div>
+      <div class="lp-tab" id="ltab-props" onclick="showLTab('props',this)">Properties</div>
+    </div>
+
+    <!-- ADD TAB -->
+    <div class="lp-body" id="lbody-add">
+      <div class="sec">
+        <span class="sec-label">Elements — click to add to selected row</span>
+        <div class="el-grid">
+          <div class="el-card" onclick="addCell('text')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            <span>Text</span>
+          </div>
+          <div class="el-card" onclick="addCell('image')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Image</span>
+          </div>
+          <div class="el-card" onclick="addCell('social')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span>Social Icon</span>
+          </div>
+          <div class="el-card" onclick="addCell('divider')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <span>Divider</span>
+          </div>
+          <div class="el-card" onclick="addCell('spacer')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/></svg>
+            <span>Spacer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <span class="sec-label">Row</span>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;gap:6px;" onclick="addRow()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Row
+        </button>
+      </div>
+
+      <div class="sec">
+        <span class="sec-label">Signature Width</span>
+        <div class="slider-row">
+          <input type="range" min="300" max="800" value="500" id="sig-width" oninput="setSigWidth(+this.value)">
+          <span class="slider-val" id="sig-width-val">500px</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <span class="sec-label">Background Color</span>
+        <div class="color-row">
+          <input type="color" class="field" value="#ffffff" id="sig-bg-color" oninput="setSigBg(this.value)">
+          <input type="text" class="field field-mono" value="#ffffff" id="sig-bg-text" oninput="setSigBgTxt(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- PROPS TAB -->
+    <div class="lp-body" id="lbody-props" style="display:none;">
+      <div id="props-empty" class="no-sel">
+        <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24" style="opacity:.25;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+        <p>Click a cell or row on the canvas to edit its properties.</p>
+      </div>
+      <div id="props-content"></div>
+    </div>
+
+  </div>
+
+  <!-- ── CANVAS ── -->
+  <div class="ca">
+    <div class="ca-bar">
+      <span class="ca-bar-label">Preview</span>
+      <div class="zoom-c">
+        <button class="zoom-b" onclick="doZoom(-10)">−</button>
+        <span class="zoom-v" id="zoom-disp">100%</span>
+        <button class="zoom-b" onclick="doZoom(10)">+</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doZoom(0,100)">Reset</button>
+      <span style="margin-left:auto;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);" id="width-disp">500px wide</span>
+    </div>
+    <div class="ca-scroll">
+      <div id="sig-zoom-wrap" style="transform-origin:top center;">
+        <div class="sig-wrap" id="sig-wrap">
+          <div class="sig-inner" id="sig-inner">
+            <!-- rows render here -->
+          </div>
+          <div class="add-row-btn" onclick="addRow()">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Row
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="rp">
+    <div class="rp-title">Rows</div>
+    <div class="rows-list" id="rows-list">
+      <div class="no-rows">No rows yet.<br>Click "Add Row" to start.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MOBILE BOTTOM SHEET ── -->
+<div class="mob-sheet" id="mob-sheet">
+  <div class="mob-handle" onclick="toggleSheet()">
+    <div class="mob-handle-bar"></div>
+  </div>
+  <div class="mob-tabs">
+    <div class="mob-tab on" id="mobtab-add" onclick="showMobTab('add',this)">Add</div>
+    <div class="mob-tab" id="mobtab-props" onclick="showMobTab('props',this)">Properties</div>
+    <div class="mob-tab" id="mobtab-rows" onclick="showMobTab('rows',this)">Rows</div>
+  </div>
+  <!-- Add tab body (mirrors desktop lbody-add) -->
+  <div class="mob-body on" id="mob-lbody-add">
+    <div class="sec">
+      <span class="sec-label">Elements</span>
+      <div class="el-grid">
+        <div class="el-card" onclick="addCell('text');autoOpenSheet()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+          <span>Text</span>
+        </div>
+        <div class="el-card" onclick="addCell('image');autoOpenSheet()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Image</span>
+        </div>
+        <div class="el-card" onclick="addCell('social');autoOpenSheet()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span>Social Icon</span>
+        </div>
+        <div class="el-card" onclick="addCell('divider');autoOpenSheet()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/></svg>
+          <span>Divider</span>
+        </div>
+        <div class="el-card" onclick="addCell('spacer');autoOpenSheet()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M19 9l3 3-3 3M2 12h20"/></svg>
+          <span>Spacer</span>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <span class="sec-label">Row</span>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;gap:6px;" onclick="addRow()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Row
+      </button>
+    </div>
+    <div class="sec">
+      <span class="sec-label">Signature Width</span>
+      <div class="slider-row">
+        <input type="range" min="300" max="800" value="500" id="mob-sig-width" oninput="setSigWidth(+this.value)">
+        <span class="slider-val" id="mob-sig-width-val">500px</span>
+      </div>
+    </div>
+    <div class="sec">
+      <span class="sec-label">Background Color</span>
+      <div class="color-row">
+        <input type="color" class="field" value="#ffffff" id="mob-sig-bg-color" oninput="setSigBg(this.value)">
+        <input type="text" class="field field-mono" value="#ffffff" id="mob-sig-bg-text" oninput="setSigBgTxt(this.value)">
+      </div>
+    </div>
+  </div>
+  <!-- Props tab body -->
+  <div class="mob-body" id="mob-lbody-props">
+    <div id="mob-props-empty" class="no-sel">
+      <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24" style="opacity:.25;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+      <p>Tap a cell or row on the canvas to edit its properties.</p>
+    </div>
+    <div id="mob-props-content"></div>
+  </div>
+  <!-- Rows tab body -->
+  <div class="mob-body" id="mob-lbody-rows">
+    <div class="rows-list" id="mob-rows-list">
+      <div class="no-rows">No rows yet.<br>Tap "Add Row" above to start.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-title">Export Signature</span>
+      <button class="modal-x" onclick="closeExport()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="sec-label" style="margin-bottom:8px;">Preview</p>
+      <div class="preview-box" id="export-preview"></div>
+
+      <p class="sec-label" style="margin:14px 0 8px;">How to add to Gmail / Outlook</p>
+      <div class="steps">
+        <div class="step"><div class="step-n">1</div><div class="step-t">Click <strong>Copy Signature</strong> below.</div></div>
+        <div class="step"><div class="step-n">2</div><div class="step-t"><strong>Gmail:</strong> Settings ⚙ → See all settings → General → Signature → Create new → click inside the text box → <strong>Ctrl+V / Cmd+V</strong>.</div></div>
+        <div class="step"><div class="step-n">3</div><div class="step-t"><strong>Outlook:</strong> File → Options → Mail → Signatures → Edit → click in the edit area → <strong>Ctrl+V / Cmd+V</strong>.</div></div>
+      </div>
+      <button class="copy-btn" id="copy-btn" onclick="copySignature()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy Signature
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="clip-h" contenteditable="true"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA MODEL
+// rows: [ { id, padT, padB, padL, padR, gap, bgColor, cells: [...] } ]
+// cell: { id, type, align, width(px|'auto'), ...type-specific props }
+// ═══════════════════════════════════════════════
+let rows = [];
+let selRowId = null;   // selected row id
+let selCellId = null;  // selected cell id
+let idSeq = 0;
+let sigWidth = 500;
+let sigBg = '#ffffff';
+let zoomPct = 100;
+
+const sigInner = document.getElementById('sig-inner');
+const rowsList = document.getElementById('rows-list');
+const zoomWrap = document.getElementById('sig-zoom-wrap');
+
+function uid() { return ++idSeq; }
+
+// ── SOCIAL META ──────────────────────────────
+const SM = {
+  linkedin:  {label:'LinkedIn',  def:'#0077b5', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>'},
+  twitter:   {label:'Twitter/X', def:'#1da1f2', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg>'},
+  instagram: {label:'Instagram', def:'#e1306c', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="55%" height="55%"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>'},
+  facebook:  {label:'Facebook',  def:'#1877f2', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>'},
+  github:    {label:'GitHub',    def:'#333333', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>'},
+  youtube:   {label:'YouTube',   def:'#ff0000', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/></svg>'},
+  tiktok:    {label:'TikTok',    def:'#010101', svg:'<svg viewBox="0 0 24 24" fill="currentColor" width="55%" height="55%"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.24 8.24 0 004.83 1.56V6.79a4.85 4.85 0 01-1.06-.1z"/></svg>'},
+  website:   {label:'Website',   def:'#555555', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="55%" height="55%"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>'},
+};
+
+// ── DEFAULT CELL ─────────────────────────────
+function defCell(type) {
+  const base = {id:uid(), type, align:'center', width:'auto'};
+  if (type==='text') return {...base, text:'Your text', fontSize:16, fontFamily:'Arial', color:'#111111', bold:false, italic:false, link:'', padL:0, padR:8, padT:0, padB:0};
+  if (type==='image') return {...base, src:null, imgW:64, imgH:64, borderRadius:0, padL:0, padR:8, padT:0, padB:0};
+  if (type==='social') return {...base, platform:'linkedin', url:'#', size:32, bgColor:'#0077b5', iconColor:'#ffffff', borderRadius:50, padL:0, padR:4, padT:0, padB:0};
+  if (type==='divider') return {...base, color:'#dddddd', thick:1, width:'100%', padL:0, padR:0, padT:6, padB:6};
+  if (type==='spacer') return {...base, spW:16, spH:1, padL:0, padR:0, padT:0, padB:0};
+  return base;
+}
+
+// ── ADD ROW ──────────────────────────────────
+function addRow() {
+  const row = {id:uid(), padT:8, padB:8, padL:12, padR:12, gap:8, bgColor:'', cells:[]};
+  rows.push(row);
+  selRowId = row.id;
+  selCellId = null;
+  renderAll();
+}
+
+// ── ADD CELL ─────────────────────────────────
+function addCell(type) {
+  // ensure a row is selected or exists
+  if (!selRowId && rows.length === 0) addRow();
+  if (!selRowId) selRowId = rows[rows.length-1].id;
+  const row = rows.find(r=>r.id===selRowId);
+  if (!row) return;
+  const cell = defCell(type);
+  row.cells.push(cell);
+  selCellId = cell.id;
+  renderAll();
+  showLTab('props', document.getElementById('ltab-props'));
+}
+
+// ── RENDER ALL ───────────────────────────────
+// Full rebuild — only call on selection changes or structural mutations (add/delete/move)
+function renderAll() {
+  renderCanvas();
+  renderRowsList();
+  renderPropsPanel();
+}
+
+
+function renderCanvas() {
+  // preserve scroll
+  const sc = document.querySelector('.ca-scroll');
+  const st = sc ? sc.scrollTop : 0;
+
+  sigInner.innerHTML = '';
+  const wrap = document.getElementById('sig-wrap');
+  wrap.style.width = sigWidth + 'px';
+  wrap.style.background = sigBg;
+
+  rows.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'sig-row' + (row.id===selRowId && !selCellId ? ' selected' : '');
+    rowEl.dataset.rowId = row.id;
+    rowEl.style.cssText = `
+      padding: ${row.padT}px ${row.padR}px ${row.padB}px ${row.padL}px;
+      gap: ${row.gap}px;
+      background: ${row.bgColor||'transparent'};
+      align-items: stretch;
+      flex-wrap: nowrap;
+    `;
+
+    // row controls
+    const ctrl = document.createElement('div');
+    ctrl.className = 'sig-row-controls';
+    ctrl.innerHTML = `
+      <button class="rc-btn" title="Move up" onclick="moveRow(${row.id},-1)">↑</button>
+      <button class="rc-btn" title="Move down" onclick="moveRow(${row.id},1)">↓</button>
+      <button class="rc-btn" title="Delete row" onclick="deleteRow(${row.id})" style="color:#ffaaaa;">✕</button>
+    `;
+    rowEl.appendChild(ctrl);
+
+    rowEl.addEventListener('click', e => {
+      if (e.target.closest('.rc-btn') || e.target.closest('.sig-cell')) return;
+      selRowId = row.id; selCellId = null;
+      renderAll();
+      showLTab('props', document.getElementById('ltab-props'));
+    });
+
+    row.cells.forEach(cell => {
+      const cellEl = renderCell(cell, row);
+      rowEl.appendChild(cellEl);
+    });
+
+    sigInner.appendChild(rowEl);
+  });
+
+  if (sc) sc.scrollTop = st;
+}
+
+function renderCell(cell, row) {
+  const el = document.createElement('div');
+  el.className = 'sig-cell' + (cell.id===selCellId ? ' selected' : '');
+  el.dataset.cellId = cell.id;
+
+  // width
+  if (cell.width === 'auto') { el.style.flex = '0 0 auto'; }
+  else { el.style.flex = `0 0 ${cell.width}px`; el.style.width = cell.width+'px'; }
+
+  // Each cell is a flex column — justify-content moves content to top/center/bottom
+  // This requires the row to use align-items:stretch so cells share the full row height
+  const justifyMap = { 'flex-start': 'flex-start', 'center': 'center', 'flex-end': 'flex-end' };
+  const justify = justifyMap[cell.align] || 'center';
+  el.style.display = 'flex';
+  el.style.flexDirection = 'column';
+  el.style.justifyContent = justify;
+
+  // padding
+  el.style.padding = `${cell.padT||0}px ${cell.padR||0}px ${cell.padB||0}px ${cell.padL||0}px`;
+
+  // del button
+  const delBtn = document.createElement('div');
+  delBtn.className = 'cell-del';
+  delBtn.textContent = '✕';
+  delBtn.title = 'Remove cell';
+  delBtn.addEventListener('click', e => { e.stopPropagation(); deleteCell(row.id, cell.id); });
+  el.appendChild(delBtn);
+
+  // content
+  const content = document.createElement('div');
+  content.style.pointerEvents = 'none';
+
+  if (cell.type==='text') {
+    const s = `font-size:${cell.fontSize}px;font-family:${cell.fontFamily},sans-serif;color:${cell.color};${cell.bold?'font-weight:700;':'font-weight:400;'}${cell.italic?'font-style:italic;':''}white-space:nowrap;`;
+    content.innerHTML = cell.link
+      ? `<a href="${cell.link}" style="${s}text-decoration:none;">${cell.text}</a>`
+      : `<span style="${s}">${cell.text}</span>`;
+  }
+  else if (cell.type==='image') {
+    if (cell.src) {
+      content.innerHTML = `<img src="${cell.src}" style="width:${cell.imgW}px;height:${cell.imgH}px;object-fit:cover;border-radius:${cell.borderRadius}px;display:block;">`;
+    } else {
+      content.style.pointerEvents = 'all';
+      content.innerHTML = `<div style="width:${cell.imgW}px;height:${cell.imgH}px;background:#ebebeb;border-radius:${cell.borderRadius}px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #ccc;cursor:pointer;" onclick="triggerImg(${cell.id})">
+        <svg width="22" height="22" fill="none" stroke="#bbb" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span style="font-size:10px;color:#bbb;font-family:sans-serif;">Upload</span>
+      </div>`;
+    }
+  }
+  else if (cell.type==='social') {
+    const meta = SM[cell.platform]||SM.website;
+    content.innerHTML = `<div style="width:${cell.size}px;height:${cell.size}px;background:${cell.bgColor};border-radius:${cell.borderRadius}%;display:flex;align-items:center;justify-content:center;color:${cell.iconColor};">${meta.svg}</div>`;
+  }
+  else if (cell.type==='divider') {
+    const w = cell.width==='100%' ? '100%' : cell.width+'px';
+    content.innerHTML = `<div style="width:${w};height:${cell.thick}px;background:${cell.color};"></div>`;
+    if (cell.width==='100%') { el.style.flex='1 1 auto'; el.style.width='100%'; }
+  }
+  else if (cell.type==='spacer') {
+    content.innerHTML = `<div style="width:${cell.spW}px;height:${Math.max(cell.spH,1)}px;"></div>`;
+  }
+
+  el.appendChild(content);
+
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    selRowId = row.id; selCellId = cell.id;
+    renderAll();
+    showLTab('props', document.getElementById('ltab-props'));
+  });
+
+  return el;
+}
+
+// ── ROWS LIST (right panel) ───────────────────
+function renderRowsList() {
+  if (!rows.length) { rowsList.innerHTML='<div class="no-rows">No rows yet.<br>Click "Add Row" to start.</div>'; syncMobRows(); return; }
+  rowsList.innerHTML = rows.map((row,i) => `
+    <div class="row-thumb ${row.id===selRowId?'on':''}" onclick="selRow(${row.id})">
+      <div class="row-thumb-icon">${i+1}</div>
+      <div class="row-thumb-info">
+        <div class="row-thumb-name">Row ${i+1}</div>
+        <div class="row-thumb-sub">${row.cells.length} cell${row.cells.length!==1?'s':''}</div>
+      </div>
+    </div>`).join('');
+  syncMobRows();
+}
+function selRow(id) { selRowId=id; selCellId=null; renderAll(); showLTab('props', document.getElementById('ltab-props')); }
+
+// ── PROPS PANEL ──────────────────────────────
+function renderPropsPanel() {
+  const empty = document.getElementById('props-empty');
+  const content = document.getElementById('props-content');
+
+  if (selCellId) {
+    const row = rows.find(r=>r.id===selRowId);
+    const cell = row?.cells.find(c=>c.id===selCellId);
+    if (!cell) { empty.style.display='flex'; content.innerHTML=''; syncMobProps(); return; }
+    empty.style.display='none';
+    content.innerHTML = buildCellProps(cell);
+  } else if (selRowId) {
+    const row = rows.find(r=>r.id===selRowId);
+    if (!row) { empty.style.display='flex'; content.innerHTML=''; syncMobProps(); return; }
+    empty.style.display='none';
+    content.innerHTML = buildRowProps(row);
+  } else {
+    empty.style.display='flex'; content.innerHTML='';
+  }
+  syncMobProps();
+  // On mobile, auto-switch sheet to Properties when something is selected
+  if (isMobile() && (selCellId || selRowId)) {
+    showMobTab('props', document.getElementById('mobtab-props'));
+  }
+}
+
+function buildRowProps(row) {
+  return `
+  <div class="sec"><span class="sec-label">Row Background</span>
+    <div class="color-row">
+      <input type="color" class="field" value="${row.bgColor||'#ffffff'}" oninput="setRowProp(${row.id},'bgColor',this.value)">
+      <input type="text" class="field field-mono" value="${row.bgColor||''}" placeholder="transparent" oninput="setRowProp(${row.id},'bgColor',this.value)">
+    </div>
+  </div>
+  <div class="sec"><span class="sec-label">Padding (px)</span>
+    <div class="row2" style="gap:5px;">
+      <div><span style="font-size:9px;color:var(--text3);">Top</span><input type="number" class="field" style="margin-top:3px;" value="${row.padT}" oninput="setRowProp(${row.id},'padT',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Bottom</span><input type="number" class="field" style="margin-top:3px;" value="${row.padB}" oninput="setRowProp(${row.id},'padB',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Left</span><input type="number" class="field" style="margin-top:3px;" value="${row.padL}" oninput="setRowProp(${row.id},'padL',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Right</span><input type="number" class="field" style="margin-top:3px;" value="${row.padR}" oninput="setRowProp(${row.id},'padR',+this.value)"></div>
+    </div>
+  </div>
+  <div class="sec"><span class="sec-label">Gap Between Cells</span>
+    <div class="slider-row">
+      <input type="range" min="0" max="40" value="${row.gap}" oninput="setRowProp(${row.id},'gap',+this.value);this.nextElementSibling.textContent=this.value+'px'">
+      <span class="slider-val">${row.gap}px</span>
+    </div>
+  </div>
+  <div class="sec"><span class="sec-label">Order</span>
+    <div class="row2">
+      <button class="btn btn-ghost btn-sm" onclick="moveRow(${row.id},-1)">↑ Move Up</button>
+      <button class="btn btn-ghost btn-sm" onclick="moveRow(${row.id},1)">↓ Move Down</button>
+    </div>
+  </div>
+  <div class="sec">
+    <button class="btn btn-danger btn-sm" style="width:100%;justify-content:center;" onclick="deleteRow(${row.id})">Delete Row</button>
+  </div>`;
+}
+
+function buildCellProps(cell) {
+  let html = `<div class="sec"><span class="sec-label">Cell Padding (px)</span>
+    <div class="row2" style="gap:5px;">
+      <div><span style="font-size:9px;color:var(--text3);">Top</span><input type="number" class="field" style="margin-top:3px;" value="${cell.padT||0}" oninput="setCellProp('padT',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Bottom</span><input type="number" class="field" style="margin-top:3px;" value="${cell.padB||0}" oninput="setCellProp('padB',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Left</span><input type="number" class="field" style="margin-top:3px;" value="${cell.padL||0}" oninput="setCellProp('padL',+this.value)"></div>
+      <div><span style="font-size:9px;color:var(--text3);">Right</span><input type="number" class="field" style="margin-top:3px;" value="${cell.padR||0}" oninput="setCellProp('padR',+this.value)"></div>
+    </div></div>`;
+
+  html += `<div class="sec"><span class="sec-label">Vertical Align</span>
+    <div class="toggle-row">
+      <div class="tog ${cell.align==='flex-start'?'on':''}" onclick="setCellAlign('flex-start')">Top</div>
+      <div class="tog ${cell.align==='center'?'on':''}" onclick="setCellAlign('center')">Mid</div>
+      <div class="tog ${cell.align==='flex-end'?'on':''}" onclick="setCellAlign('flex-end')">Bot</div>
+    </div></div>`;
+
+  if (cell.type==='text') {
+    html += `
+    <div class="sec"><span class="sec-label">Text</span>
+      <input type="text" class="field" value="${cell.text}" oninput="setCellProp('text',this.value)" style="margin-bottom:6px;">
+      <div style="background:#f5f5f5;border-radius:4px;padding:8px;font-size:${Math.min(cell.fontSize,24)}px;font-family:${cell.fontFamily};color:${cell.color};${cell.bold?'font-weight:700;':''}${cell.italic?'font-style:italic;':''}text-align:center;">${cell.text||'Preview'}</div>
+    </div>
+    <div class="sec"><span class="sec-label">Font</span>
+      <select class="field field-sel" onchange="setCellProp('fontFamily',this.value)" style="margin-bottom:5px;">
+        ${['Arial','Georgia','Times New Roman','Verdana','Trebuchet MS','Courier New','Palatino','Garamond','Tahoma'].map(f=>`<option value="${f}" ${cell.fontFamily===f?'selected':''}>${f}</option>`).join('')}
+      </select>
+      <div class="slider-row">
+        <input type="range" min="8" max="64" value="${cell.fontSize}" oninput="setCellProp('fontSize',+this.value);this.nextElementSibling.textContent=this.value+'px'">
+        <span class="slider-val">${cell.fontSize}px</span>
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Color</span>
+      <div class="color-row">
+        <input type="color" class="field" value="${cell.color}" oninput="setCellProp('color',this.value)">
+        <input type="text" class="field field-mono" value="${cell.color}" oninput="setCellProp('color',this.value)">
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Style</span>
+      <div class="toggle-row">
+        <div class="tog ${cell.bold?'on':''}" onclick="toggleCellProp('bold')"><b>Bold</b></div>
+        <div class="tog ${cell.italic?'on':''}" onclick="toggleCellProp('italic')"><i>Italic</i></div>
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Link URL (optional)</span>
+      <input type="text" class="field field-mono" placeholder="https://..." value="${cell.link||''}" oninput="setCellProp('link',this.value)">
+    </div>`;
+  }
+
+  else if (cell.type==='image') {
+    html += `
+    <div class="sec"><span class="sec-label">Image</span>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-bottom:4px;" onclick="triggerImg(${cell.id})">${cell.src?'↑ Replace':'↑ Upload'}</button>
+    </div>
+    <div class="sec"><span class="sec-label">Size</span>
+      <div class="row2">
+        <div><span style="font-size:9px;color:var(--text3);">Width</span><input type="number" class="field" style="margin-top:3px;" value="${cell.imgW}" oninput="setCellProp('imgW',+this.value)"></div>
+        <div><span style="font-size:9px;color:var(--text3);">Height</span><input type="number" class="field" style="margin-top:3px;" value="${cell.imgH}" oninput="setCellProp('imgH',+this.value)"></div>
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Border Radius</span>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="${cell.borderRadius}" oninput="setCellProp('borderRadius',+this.value);this.nextElementSibling.textContent=this.value+'px'">
+        <span class="slider-val">${cell.borderRadius}px</span>
+      </div>
+    </div>`;
+  }
+
+  else if (cell.type==='social') {
+    html += `
+    <div class="sec"><span class="sec-label">Platform</span>
+      <select class="field field-sel" onchange="setSocialPlatform(this.value)">
+        ${Object.entries(SM).map(([k,v])=>`<option value="${k}" ${cell.platform===k?'selected':''}>${v.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="sec"><span class="sec-label">Link URL</span>
+      <input type="text" class="field field-mono" placeholder="https://..." value="${cell.url||''}" oninput="setCellProp('url',this.value)">
+    </div>
+    <div class="sec"><span class="sec-label">Size</span>
+      <div class="slider-row">
+        <input type="range" min="20" max="72" value="${cell.size}" oninput="setCellProp('size',+this.value);this.nextElementSibling.textContent=this.value+'px'">
+        <span class="slider-val">${cell.size}px</span>
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Background Color</span>
+      <div class="color-row">
+        <input type="color" class="field" value="${cell.bgColor}" oninput="setCellProp('bgColor',this.value)">
+        <input type="text" class="field field-mono" value="${cell.bgColor}" oninput="setCellProp('bgColor',this.value)">
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Icon Color</span>
+      <div class="color-row">
+        <input type="color" class="field" value="${cell.iconColor}" oninput="setCellProp('iconColor',this.value)">
+        <input type="text" class="field field-mono" value="${cell.iconColor}" oninput="setCellProp('iconColor',this.value)">
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Shape</span>
+      <div class="toggle-row" style="margin-bottom:6px;">
+        <div class="tog" onclick="setCellProp('borderRadius',0)">Square</div>
+        <div class="tog" onclick="setCellProp('borderRadius',20)">Rounded</div>
+        <div class="tog" onclick="setCellProp('borderRadius',50)">Circle</div>
+      </div>
+      <div class="slider-row">
+        <input type="range" min="0" max="50" value="${cell.borderRadius}" oninput="setCellProp('borderRadius',+this.value);this.nextElementSibling.textContent=this.value+'%'">
+        <span class="slider-val">${cell.borderRadius}%</span>
+      </div>
+    </div>`;
+  }
+
+  else if (cell.type==='divider') {
+    html += `
+    <div class="sec"><span class="sec-label">Color</span>
+      <div class="color-row">
+        <input type="color" class="field" value="${cell.color}" oninput="setCellProp('color',this.value)">
+        <input type="text" class="field field-mono" value="${cell.color}" oninput="setCellProp('color',this.value)">
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Thickness</span>
+      <div class="slider-row">
+        <input type="range" min="1" max="12" value="${cell.thick}" oninput="setCellProp('thick',+this.value);this.nextElementSibling.textContent=this.value+'px'">
+        <span class="slider-val">${cell.thick}px</span>
+      </div>
+    </div>
+    <div class="sec"><span class="sec-label">Width</span>
+      <div class="toggle-row">
+        <div class="tog ${cell.width==='100%'?'on':''}" onclick="setCellProp('width','100%')">Full</div>
+        <div class="tog ${cell.width!=='100%'?'on':''}" onclick="setCellProp('width',200)">Fixed</div>
+      </div>
+      ${cell.width!=='100%'?`<input type="number" class="field" style="margin-top:5px;" value="${cell.width}" oninput="setCellProp('width',+this.value)">`: ''}
+    </div>`;
+  }
+
+  else if (cell.type==='spacer') {
+    html += `
+    <div class="sec"><span class="sec-label">Width</span>
+      <input type="number" class="field" value="${cell.spW}" oninput="setCellProp('spW',+this.value)">
+    </div>
+    <div class="sec"><span class="sec-label">Height</span>
+      <input type="number" class="field" value="${cell.spH}" oninput="setCellProp('spH',+this.value)">
+    </div>`;
+  }
+
+  html += `<div class="sec"><button class="btn btn-danger btn-sm" style="width:100%;justify-content:center;" onclick="deleteCellSel()">Delete Cell</button></div>`;
+  return html;
+}
+
+
+// ── MUTATIONS ────────────────────────────────
+// Key principle: typing in an input must NEVER rebuild the props panel DOM
+// (that would destroy focus). Only the canvas and rows list update live.
+// The props panel only rebuilds on selection changes or structural mutations
+// (delete, toggle, platform switch) that change the panel's own structure.
+
+function renderCanvasAndList() {
+  renderCanvas();
+  renderRowsList();
+}
+
+function setRowProp(rowId, key, val) {
+  const row = rows.find(r=>r.id===rowId); if(!row) return;
+  row[key] = val;
+  renderCanvasAndList();
+  // no renderPropsPanel — user is typing/sliding in the panel right now
+}
+function setCellProp(key, val) {
+  const row = rows.find(r=>r.id===selRowId); if(!row) return;
+  const cell = row.cells.find(c=>c.id===selCellId); if(!cell) return;
+  cell[key] = val;
+  renderCanvasAndList();
+}
+function toggleCellProp(key) {
+  const row = rows.find(r=>r.id===selRowId); if(!row) return;
+  const cell = row.cells.find(c=>c.id===selCellId); if(!cell) return;
+  cell[key] = !cell[key];
+  renderCanvasAndList();
+  renderPropsPanel(); // toggles change button appearance, safe to rebuild (no focus loss from a click)
+}
+function setCellAlign(val) {
+  const row = rows.find(r=>r.id===selRowId); if(!row) return;
+  const cell = row.cells.find(c=>c.id===selCellId); if(!cell) return;
+  cell.align = val;
+  renderCanvasAndList();
+  renderPropsPanel(); // safe — triggered by click, not typing
+}
+function setSocialPlatform(platform) {
+  const row = rows.find(r=>r.id===selRowId); if(!row) return;
+  const cell = row.cells.find(c=>c.id===selCellId); if(!cell) return;
+  cell.platform = platform;
+  cell.bgColor = SM[platform]?.def || '#555555';
+  renderCanvasAndList();
+  renderPropsPanel(); // rebuild so color inputs update — safe, triggered by <select> change not typing
+}
+function moveRow(rowId, dir) {
+  const i = rows.findIndex(r=>r.id===rowId); if(i<0) return;
+  const ni = i+dir; if(ni<0||ni>=rows.length) return;
+  [rows[i],rows[ni]] = [rows[ni],rows[i]]; renderAll();
+}
+function deleteRow(rowId) {
+  rows = rows.filter(r=>r.id!==rowId);
+  if (selRowId===rowId) { selRowId=null; selCellId=null; }
+  renderAll();
+}
+function deleteCell(rowId, cellId) {
+  const row = rows.find(r=>r.id===rowId); if(!row) return;
+  row.cells = row.cells.filter(c=>c.id!==cellId);
+  if (selCellId===cellId) selCellId=null;
+  renderAll();
+}
+function deleteCellSel() { if(selRowId&&selCellId) deleteCell(selRowId,selCellId); }
+
+// ── IMAGE UPLOAD ─────────────────────────────
+function triggerImg(cellId) {
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      for (const row of rows) {
+        const cell = row.cells.find(c=>c.id===cellId);
+        if (cell) { cell.src=ev.target.result; renderAll(); break; }
+      }
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+// ── SIG SETTINGS ─────────────────────────────
+function setSigWidth(v) {
+  sigWidth = v;
+  document.getElementById('sig-width-val').textContent = v+'px';
+  document.getElementById('width-disp').textContent = v+'px wide';
+  document.getElementById('sig-wrap').style.width = v+'px';
+}
+function setSigBg(v) {
+  sigBg = v;
+  document.getElementById('sig-bg-text').value = v;
+  document.getElementById('sig-wrap').style.background = v;
+}
+function setSigBgTxt(v) {
+  sigBg = v;
+  document.getElementById('sig-wrap').style.background = v;
+  try { document.getElementById('sig-bg-color').value = v; } catch(e) {}
+}
+
+// ── ZOOM ─────────────────────────────────────
+function doZoom(delta, abs) {
+  if (abs!==undefined) zoomPct=abs;
+  else zoomPct=Math.max(30,Math.min(200,zoomPct+delta));
+  document.getElementById('zoom-disp').textContent=zoomPct+'%';
+  zoomWrap.style.transform=`scale(${zoomPct/100})`;
+}
+
+// ── TABS ─────────────────────────────────────
+function showLTab(name, tabEl) {
+  ['add','props'].forEach(n=>{
+    document.getElementById('lbody-'+n).style.display = n===name?'block':'none';
+    document.getElementById('ltab-'+n).classList.toggle('on', n===name);
+  });
+}
+
+// ── CLEAR ────────────────────────────────────
+function clearAll() {
+  rows=[]; selRowId=null; selCellId=null; renderAll();
+}
+
+// ── EXPORT HTML (TABLE-BASED) ─────────────────
+// Structure per row:
+//   outer table (full width, for bg colour) → tr → td (row padding)
+//     → inner table (NO fixed width → shrink-wraps to content) → tr → td per cell
+//
+// The key insight: if the inner table has no width constraint, the table engine
+// can only make it as wide as the cells need. Cells never get pushed apart.
+// Dividers that should span full width get their own separate full-width row.
+// ─────────────────────────────────────────────
+function buildExportHTML() {
+  const w = sigWidth;
+  const bg = sigBg || '#ffffff';
+
+  // Outer wrapper — just sets the signature width and background
+  let outerRows = '';
+
+  rows.forEach(row => {
+    const rowBg = row.bgColor || bg;
+
+    if (row.cells.length === 0) {
+      // Empty row: just vertical spacing
+      outerRows += `<tr><td width="${w}" style="width:${w}px;background-color:${rowBg};font-size:1px;line-height:1px;padding:${row.padT}px 0 ${row.padB}px 0;">&nbsp;</td></tr>`;
+      return;
+    }
+
+    // Build inner cells
+    let innerCells = '';
+    row.cells.forEach((cell, ci) => {
+      const isLast = ci === row.cells.length - 1;
+      const gapRight = isLast ? 0 : row.gap;
+
+      const pT = cell.padT || 0;
+      const pB = cell.padB || 0;
+      const pL = cell.padL || 0;
+      const pR = (cell.padR || 0) + gapRight;
+
+      let valign = 'middle';
+      if (cell.align === 'flex-start') valign = 'top';
+      if (cell.align === 'flex-end') valign = 'bottom';
+
+      // Inner td: no width attr for auto cells → shrink-wrap.
+      // Fixed-width cells get their explicit width.
+      // Dividers that are 100% wide are handled separately below.
+      let tdStyle = `padding:${pT}px ${pR}px ${pB}px ${pL}px;vertical-align:${valign};white-space:nowrap;`;
+      let wAttr = cell.width !== 'auto' && cell.type !== 'divider' ? ` width="${cell.width}"` : '';
+
+      let inner = '';
+
+      if (cell.type === 'text') {
+        const s = [
+          `font-size:${cell.fontSize}px`,
+          `font-family:${cell.fontFamily},Arial,Helvetica,sans-serif`,
+          `color:${cell.color}`,
+          cell.bold ? 'font-weight:700' : 'font-weight:400',
+          cell.italic ? 'font-style:italic' : '',
+          'margin:0;padding:0;white-space:nowrap;display:inline-block;',
+        ].filter(Boolean).join(';');
+        inner = cell.link
+          ? `<a href="${cell.link}" style="${s};text-decoration:none;">${cell.text}</a>`
+          : `<span style="${s}">${cell.text}</span>`;
+      }
+      else if (cell.type === 'image' && cell.src) {
+        inner = `<img src="${cell.src}" width="${cell.imgW}" height="${cell.imgH}" style="display:block;border-radius:${cell.borderRadius}px;width:${cell.imgW}px;height:${cell.imgH}px;object-fit:cover;" alt="">`;
+      }
+      else if (cell.type === 'social') {
+        const meta = SM[cell.platform] || SM.website;
+        const br = cell.borderRadius + '%';
+        inner = `<a href="${cell.url||'#'}" target="_blank" title="${meta.label}" style="display:inline-block;width:${cell.size}px;height:${cell.size}px;background-color:${cell.bgColor};border-radius:${br};text-decoration:none;color:${cell.iconColor};text-align:center;line-height:${cell.size}px;font-family:Arial,Helvetica,sans-serif;font-size:${Math.round(cell.size*0.42)}px;font-weight:bold;">${meta.label.charAt(0)}</a>`;
+      }
+      else if (cell.type === 'divider') {
+        // Full-width dividers span the whole outer td — handled as separate row below
+        const dw = cell.width === '100%' ? '100%' : cell.width + 'px';
+        tdStyle += cell.width === '100%' ? 'width:100%;' : '';
+        wAttr = cell.width === '100%' ? ` width="${w}"` : wAttr;
+        inner = `<div style="width:${dw};height:${cell.thick}px;background-color:${cell.color};font-size:0;line-height:0;">&nbsp;</div>`;
+      }
+      else if (cell.type === 'spacer') {
+        inner = `<div style="width:${cell.spW}px;height:${Math.max(cell.spH,1)}px;font-size:0;line-height:0;">&nbsp;</div>`;
+      }
+
+      innerCells += `<td${wAttr} style="${tdStyle}">${inner}</td>`;
+    });
+
+    // Inner table has NO width → shrinks to fit its cells exactly
+    const innerTable = `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>${innerCells}</tr></tbody></table>`;
+
+    // Outer row: full-width td holds row bg + row padding + the inner table
+    outerRows += `<tr><td width="${w}" style="width:${w}px;background-color:${rowBg};padding:${row.padT}px ${row.padR}px ${row.padB}px ${row.padL}px;">${innerTable}</td></tr>`;
+  });
+
+  return `<table cellpadding="0" cellspacing="0" border="0" width="${w}" style="width:${w}px;background-color:${bg};border-collapse:collapse;"><tbody>${outerRows}</tbody></table>`;
+}
+
+// ── EXPORT MODAL ─────────────────────────────
+function openExport() {
+  document.getElementById('export-preview').innerHTML = buildExportHTML();
+  document.getElementById('modal').classList.add('on');
+  resetCopyBtn();
+}
+function closeExport() { document.getElementById('modal').classList.remove('on'); }
+function resetCopyBtn() {
+  const b = document.getElementById('copy-btn');
+  b.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy Signature`;
+  b.className='copy-btn'; b.style.background='';
+}
+
+async function copySignature() {
+  const html = buildExportHTML();
+  let ok = false;
+
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html],{type:'text/html'})})]);
+      ok = true;
+    } catch(e) {}
+  }
+
+  if (!ok) {
+    try {
+      const h = document.getElementById('clip-h');
+      h.innerHTML = html;
+      h.focus();
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      ok = document.execCommand('copy');
+      sel.removeAllRanges(); h.innerHTML='';
+    } catch(e) {}
+  }
+
+  const b = document.getElementById('copy-btn');
+  b.textContent = ok ? '✓ Copied! Paste into Gmail / Outlook' : '⚠ Could not copy automatically';
+  b.className = ok ? 'copy-btn ok' : 'copy-btn';
+  if (!ok) b.style.background = '#7a4020';
+  setTimeout(resetCopyBtn, 2800);
+}
+
+// keyboard
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeExport();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeExport();
+  if((e.key==='Delete'||e.key==='Backspace')&&selCellId&&e.target===document.body) deleteCellSel();
+});
+
+// ── MOBILE SHEET ─────────────────────────────
+const isMobile = () => window.innerWidth <= 768;
+
+function toggleSheet() {
+  const sheet = document.getElementById('mob-sheet');
+  if (sheet) sheet.classList.toggle('open');
+}
+function autoOpenSheet() {
+  const sheet = document.getElementById('mob-sheet');
+  if (sheet && !sheet.classList.contains('open')) sheet.classList.add('open');
+}
+function showMobTab(name, tabEl) {
+  ['add','props','rows'].forEach(n => {
+    const b = document.getElementById('mob-lbody-'+n);
+    const t = document.getElementById('mobtab-'+n);
+    if (b) b.classList.toggle('on', n===name);
+    if (t) t.classList.toggle('on', n===name);
+  });
+  autoOpenSheet();
+}
+function syncMobProps() {
+  if (!isMobile()) return;
+  const srcEmpty   = document.getElementById('props-empty');
+  const srcContent = document.getElementById('props-content');
+  const dstEmpty   = document.getElementById('mob-props-empty');
+  const dstContent = document.getElementById('mob-props-content');
+  if (dstEmpty && srcEmpty)     dstEmpty.style.display   = srcEmpty.style.display;
+  if (dstContent && srcContent) dstContent.innerHTML     = srcContent.innerHTML;
+}
+function syncMobRows() {
+  if (!isMobile()) return;
+  const src = document.getElementById('rows-list');
+  const dst = document.getElementById('mob-rows-list');
+  if (dst && src) dst.innerHTML = src.innerHTML;
+}
+
+// Sync mobile width/bg controls on first load
+window.addEventListener('load', () => {
+  const mw = document.getElementById('mob-sig-width');
+  const dw = document.getElementById('sig-width');
+  if (mw && dw) mw.value = dw.value;
+  renderAll();
+});
+</script>
+</body>
+</html>
